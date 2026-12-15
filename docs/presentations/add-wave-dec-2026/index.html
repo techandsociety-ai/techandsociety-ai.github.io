@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<!--
+  The /add-wave skill, December 2026: a slide deck in one file, in the same
+  format as ../status-update-nov-2026/.
+
+  Each <section class="slide"> is one slide on a 1920x1080 canvas that the
+  script at the bottom scales to the window. Arrow keys, space or a swipe
+  move between slides; the address ends in the slide number. Speaker notes
+  are HTML comments at the end of each slide.
+-->
+<script>
+(function(){
+  const HASH='808488bd49a9971556eefb6aeafde6f5b3f5434205fa3670b72362dafc6aee43';
+  if(sessionStorage.getItem('ts_auth')===HASH)return;
+  document.addEventListener('DOMContentLoaded',function(){
+    document.body.style.overflow='hidden';
+    var g=document.createElement('div');
+    g.id='ts-gate';
+    g.innerHTML=`
+<div id="ts-gate-box">
+  <div id="ts-gate-brand">
+    <svg width="28" height="28" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="5" cy="5" r="2.2" fill="#2DC4B6"/>
+      <circle cx="25" cy="8" r="1.6" fill="#EDAA1B"/>
+      <circle cx="15" cy="25" r="2" fill="#2DC4B6"/>
+      <circle cx="23" cy="21" r="1.3" fill="#BF4E2C"/>
+      <line x1="5" y1="5" x2="25" y2="8" stroke="#2DC4B6" stroke-width="0.7" stroke-opacity="0.5"/>
+      <line x1="25" y1="8" x2="23" y2="21" stroke="#192E4A" stroke-width="0.7"/>
+      <line x1="23" y1="21" x2="15" y2="25" stroke="#2DC4B6" stroke-width="0.7" stroke-opacity="0.5"/>
+      <line x1="5" y1="5" x2="15" y2="25" stroke="#192E4A" stroke-width="0.5" stroke-dasharray="2,2"/>
+    </svg>
+    <div>
+      <div id="ts-gate-l1">Tech &amp;</div>
+      <div id="ts-gate-l2">Society</div>
+    </div>
+  </div>
+  <p id="ts-gate-sub">Enter password to continue</p>
+  <input id="ts-gate-input" type="password" placeholder="Password" autocomplete="current-password">
+  <button id="ts-gate-btn">Continue</button>
+  <div id="ts-gate-err"></div>
+</div>`;
+    document.body.prepend(g);
+    function attempt(){
+      var val=document.getElementById('ts-gate-input').value;
+      crypto.subtle.digest('SHA-256',new TextEncoder().encode(val)).then(function(buf){
+        var hex=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+        if(hex===HASH){
+          sessionStorage.setItem('ts_auth',HASH);
+          document.getElementById('ts-gate').remove();
+          document.body.style.overflow='';
+        }else{
+          var e=document.getElementById('ts-gate-err');
+          e.textContent='Incorrect password.';
+          document.getElementById('ts-gate-input').value='';
+          document.getElementById('ts-gate-input').focus();
+        }
+      });
+    }
+    document.getElementById('ts-gate-btn').addEventListener('click',attempt);
+    document.getElementById('ts-gate-input').addEventListener('keydown',function(e){if(e.key==='Enter')attempt();});
+    setTimeout(function(){document.getElementById('ts-gate-input').focus();},60);
+  });
+})();
+</script>
+<style>
+#ts-gate{
+  position:fixed;inset:0;z-index:9999;
+  background:#091525;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Inter',system-ui,sans-serif;
+}
+#ts-gate-box{
+  width:100%;max-width:340px;
+  padding:44px 44px 40px;
+  background:#0C1D35;
+  border:1px solid #192E4A;
+  border-top:2px solid #2DC4B6;
+  text-align:center;
+}
+#ts-gate-brand{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  margin-bottom:28px;
+}
+#ts-gate-l1{
+  font-family:'Inter Tight',system-ui,sans-serif;
+  font-size:13px;font-weight:500;
+  letter-spacing:0.24em;text-transform:uppercase;
+  color:#8CA0B8;text-align:left;
+}
+#ts-gate-l2{
+  font-family:'Inter Tight',system-ui,sans-serif;
+  font-size:14px;font-weight:700;
+  letter-spacing:0.18em;text-transform:uppercase;
+  color:#2DC4B6;text-align:left;
+}
+#ts-gate-sub{
+  font-size:14.5px;color:#8CA0B8;
+  margin-bottom:22px;letter-spacing:0.01em;
+}
+#ts-gate-input{
+  width:100%;padding:10px 14px;
+  background:#091525;
+  border:1px solid #192E4A;
+  color:#EDE8D9;
+  font-family:inherit;font-size:16px;
+  outline:none;
+  margin-bottom:10px;
+  transition:border-color 0.15s;
+}
+#ts-gate-input:focus{border-color:#2DC4B6;}
+#ts-gate-input::placeholder{color:#4A607A;}
+#ts-gate-btn{
+  width:100%;padding:10px;
+  background:transparent;
+  border:1px solid #1A7A73;
+  color:#2DC4B6;
+  font-family:'Inter Tight',system-ui,sans-serif;
+  font-size:13.5px;font-weight:600;
+  letter-spacing:0.12em;text-transform:uppercase;
+  cursor:pointer;
+  transition:all 0.18s;
+}
+#ts-gate-btn:hover{background:rgba(45,196,182,0.1);border-color:#2DC4B6;}
+#ts-gate-err{
+  margin-top:10px;font-size:13.5px;
+  color:#BF4E2C;min-height:18px;
+  letter-spacing:0.02em;
+}
+</style>
+<title>The /add-wave skill, December 2026</title>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@500;600;700&family=Lora:wght@500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #050C17; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; }
+h1, h2, h3 { text-wrap: balance; }
+/* A fixed 1920x1080 canvas, scaled to fit the window by the script below. */
+.deck { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--scale, 0.5)); }
+.slide { position: absolute; inset: 0; padding: 128px; overflow: hidden; visibility: hidden;
+  background: #F0E9D8; color: #0A1729; }
+.slide.on { visibility: visible; }
+.slide.dark { background: #0A1729; color: #F0E9D8; }
+nav { position: fixed; right: 16px; bottom: 12px; display: flex; gap: 8px; align-items: center;
+  font: 500 14px 'Inter', system-ui, sans-serif; color: #8CA0B8; }
+nav button { font: inherit; color: inherit; background: rgba(255,255,255,0.06);
+  border: 1px solid #192E4A; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+@page { size: 1920px 1080px; margin: 0; }
+@media print {
+  html, body { height: auto; overflow: visible; background: none; }
+  .deck { position: static; transform: none; height: auto; }
+  .slide { position: relative; visibility: visible; width: 1920px; height: 1080px; break-after: page; }
+  nav { display: none; }
+}
+h1, h2, h3, p { margin:0; }
+h1 { font-family:'Lora', Georgia, serif; font-weight:500; font-size:128px; line-height:1.05; }
+h2 { font-family:'Lora', Georgia, serif; font-weight:500; font-size:80px; line-height:1.1; margin-bottom:48px; }
+.mono { font-family:'JetBrains Mono', 'Courier New', monospace; font-weight:500; }
+.lede { font-size:44px; line-height:1.35; color:#BFD0DC; }
+.byline { font-size:26px; color:#BFD0DC; }
+.body { font-size:36px; line-height:1.45; color:#33415A; }
+.dark .body { color:#BFD0DC; }
+.refs { font-size:26px; line-height:1.4; color:#5A6678; }
+.dark .refs { color:#BFD0DC; }
+.gap { margin-top:48px; }
+
+.cover-art { position:absolute; left:1192px; top:128px; width:600px; height:600px; }
+.cover-text { position:absolute; left:128px; bottom:128px; width:1100px; display:flex; flex-direction:column; gap:32px; }
+
+.stats { display:grid; grid-template-columns:repeat(4, 1fr); gap:32px; }
+.stat { background:#FBF7EE; border-top:10px solid #2BBCC4; border-radius:16px; padding:28px 36px 36px; }
+.stat .n { font-family:'Lora', Georgia, serif; font-weight:500; font-size:96px; line-height:1.1; color:#0A1729; }
+.stat .what { font-size:30px; line-height:1.35; color:#33415A; margin-top:8px; }
+
+.command { font-size:128px; line-height:1.1; color:#2BBCC4; margin-bottom:56px; }
+.cards { display:grid; grid-template-columns:repeat(3, 1fr); gap:32px; }
+.cards.two { grid-template-columns:1fr 1fr; }
+.cards.four { grid-template-columns:repeat(4, 1fr); }
+.card { border-top:10px solid #2BBCC4; border-radius:16px; padding:32px 36px; display:flex; flex-direction:column; gap:12px; background:#FBF7EE; }
+.dark .card { background:#13233D; }
+.card .head { font-family:'Lora', Georgia, serif; font-weight:500; font-size:44px; line-height:1.15; }
+.card .head.small { font-family:'Inter', Arial, sans-serif; font-weight:600; font-size:36px; line-height:1.2; }
+.card .say { font-size:29px; line-height:1.45; color:#33415A; }
+.dark .card .say { color:#BFD0DC; }
+
+.rows { display:flex; flex-direction:column; gap:12px; }
+.row { display:grid; grid-template-columns:440px 1fr; gap:48px; background:#FBF7EE; border-left:10px solid #2BBCC4; border-radius:12px; padding:20px 40px; align-items:center; }
+.row .when { font-weight:600; font-size:24px; line-height:1.3; color:#5A6678; }
+.row .head { font-family:'Lora', Georgia, serif; font-weight:500; font-size:44px; line-height:1.15; }
+.row .say { font-size:30px; line-height:1.45; color:#33415A; }
+
+.ask { flex-direction:row; gap:32px; align-items:flex-start; }
+.ask .num { font-family:'Lora', Georgia, serif; font-weight:500; font-size:80px; line-height:1; color:#13666C; width:64px; }
+.ask .words { display:flex; flex-direction:column; gap:10px; flex:1; }
+
+.split { display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:start; }
+.kinds { display:flex; flex-direction:column; gap:28px; }
+.kind { display:flex; flex-direction:row; gap:28px; align-items:center; }
+.kind .letter { width:76px; height:76px; border-radius:12px; background:#0A1729; color:#F0E9D8; font-family:'Lora', Georgia, serif; font-weight:500; font-size:44px; line-height:76px; text-align:center; }
+.kind .say { font-size:32px; line-height:1.35; color:#33415A; flex:1; }
+.board { background:#FBF7EE; border-radius:16px; border-top:10px solid #FFB84D; padding:32px 40px 40px; }
+.board .head { font-weight:600; font-size:32px; line-height:1.2; margin-bottom:16px; }
+.board table { width:100%; border-collapse:collapse; font-size:30px; color:#33415A; }
+.board th { text-align:left; font-weight:600; color:#5A6678; padding:10px 0; border-bottom:2px solid #BFD0DC; }
+.board td { padding:18px 0; border-bottom:1px solid #E3DCCB; }
+
+.bar { display:flex; flex-direction:row; gap:4px; height:72px; margin-top:48px; }
+.bar .seg { border-radius:6px; }
+.legend { display:grid; grid-template-columns:repeat(4, 1fr); gap:32px; margin-top:20px; }
+.key { display:flex; flex-direction:row; gap:14px; align-items:flex-start; }
+.key .dot { width:24px; height:24px; border-radius:6px; margin-top:6px; }
+.key .say { font-size:28px; line-height:1.35; color:#33415A; flex:1; }
+.c-rep { background:#13666C; } .c-mov { background:#85B7EB; } .c-con { background:#B8472A; } .c-sup { background:#5A6678; }
+
+.tag { font-weight:600; font-size:28px; line-height:1.3; color:#0A1729; }
+.found .row { grid-template-columns:340px 1fr; }
+.cards.four .card .say { font-size:26px; }
+.cards.four .card .head.small { font-size:32px; }
+.row .head.mono { font-family:'JetBrains Mono', 'Courier New', monospace; font-size:36px; line-height:1.25; }
+.who .row { grid-template-columns:400px 1fr 300px; padding:28px 40px; }
+.who .tag { text-align:right; }
+.command.later { font-size:96px; color:#13666C; margin:40px 0 44px; }
+.chat { display:flex; flex-direction:column; gap:16px; }
+.msg { border-radius:16px; padding:22px 36px 26px; max-width:1380px; }
+.msg.claude { background:#FBF7EE; border-left:10px solid #2BBCC4; align-self:flex-start; }
+.msg.you { background:#0A1729; align-self:flex-end; }
+.msg .who-said { font-weight:600; font-size:24px; line-height:1.3; color:#5A6678; margin-bottom:6px; }
+.msg.you .who-said { color:#BFD0DC; }
+.msg .say { font-size:29px; line-height:1.42; color:#33415A; }
+.msg.you .say { color:#F0E9D8; }
+.log .row { grid-template-columns:150px 1fr; gap:32px; padding:16px 36px; }
+.log .time { font-size:30px; color:#5A6678; }
+.log .row .say { font-size:28px; line-height:1.4; }
+.log .row .say.mono { font-size:34px; color:#13666C; }
+.c-mov2 { background:#3F7FC4; }
+.c-mov3 { background:#1F4E8C; }
+.legend.five { grid-template-columns:59fr 94fr 60fr 50fr 70fr; gap:24px; }
+.stat .what b { color:#0A1729; }
+.verdicts { display:flex; flex-direction:column; }
+.vrow { display:grid; grid-template-columns:560px 1fr; gap:40px; align-items:center; padding:12px 0; border-top:2px solid #DDD5C2; }
+.vrow:last-child { border-bottom:2px solid #DDD5C2; }
+.vname { font-family:'Lora', Georgia, serif; font-weight:500; font-size:40px; line-height:1.15; }
+.vnote { font-size:26px; line-height:1.35; color:#5A6678; margin-top:2px; }
+.vtrack { display:flex; flex-direction:row; align-items:center; gap:24px; }
+.vbar { height:48px; border-radius:6px; min-width:8px; }
+.vnum { font-family:'Lora', Georgia, serif; font-weight:500; font-size:48px; line-height:1; }
+.run .row { grid-template-columns:560px 1fr; padding:16px 40px; }
+.bigstats .stats { grid-template-columns:1fr 1fr; }
+.bigstats .stat { padding:28px 44px 36px; }
+.bigstats .stat .n { font-size:128px; }
+.bigstats .stat .what { font-size:34px; margin-top:4px; }
+/* Accent colours last, so they win over each box's default teal. */
+.amber { border-color:#FFB84D; } .coral { border-color:#E07856; } .blue { border-color:#85B7EB; } .green { border-color:#97C459; } .teal { border-color:#2BBCC4; }
+
+</style>
+</head>
+<body>
+<main class="deck">
+<section class="slide dark" id="cover" aria-label="Cover">
+<svg class="cover-art" viewBox="0 0 720 720" aria-hidden="true"><g stroke="#2E4466" stroke-width="3"><line x1="360" y1="360" x2="170" y2="190"/><line x1="360" y1="360" x2="560" y2="150"/><line x1="360" y1="360" x2="610" y2="420"/><line x1="360" y1="360" x2="420" y2="610"/><line x1="360" y1="360" x2="130" y2="500"/><line x1="170" y1="190" x2="560" y2="150"/><line x1="610" y1="420" x2="420" y2="610"/><line x1="130" y1="500" x2="420" y2="610"/></g><circle cx="360" cy="360" r="30" fill="#FFB84D"/><circle cx="170" cy="190" r="16" fill="#3DD5CB"/><circle cx="560" cy="150" r="16" fill="#F0997B"/><circle cx="610" cy="420" r="16" fill="#85B7EB"/><circle cx="420" cy="610" r="16" fill="#97C459"/><circle cx="130" cy="500" r="16" fill="#AFA9EC"/></svg>
+<div class="cover-text">
+<h1 class="mono">/add-wave</h1>
+<p class="lede">Stage a survey wave, check it, and write a report people answer</p>
+<p class="byline">December 15, 2026, prepared by David Eads</p>
+</div>
+<!-- Notes: Today is a demo and a very soft launch. The skill lives in the mcp-server repo; anyone who opens Claude in that folder has it. -->
+</section>
+<section class="slide" id="why" aria-label="Why a skill for adding waves">
+<h2>Why a skill for adding waves</h2>
+<div class="stats">
+<div class="stat teal"><p class="n">56</p><p class="what">waves in Katya’s new, clean files</p></div>
+<div class="stat green"><p class="n">3</p><p class="what">loaded from those new files: waves 33.5, 39 and 40.5</p></div>
+<div class="stat amber"><p class="n">37</p><p class="what">still served from older files</p></div>
+<div class="stat coral"><p class="n">16</p><p class="what">not served at all</p></div>
+</div>
+<p class="body gap">That leaves 53 waves to load from the new files. Until now, each one took an engineer, so the work has to pass to the people who know the survey.</p>
+<p class="refs gap">Counts from the wave status table and the server’s list of sources, as of December 15.</p>
+<!-- Notes: The wave’s own source replaces core step by step. Where the two differ, the new release wins. -->
+</section>
+<section class="slide dark" id="command" aria-label="One command, typed by anyone on the team">
+<h2>One command, typed by anyone on the team</h2>
+<p class="command mono">/add-wave 41</p>
+<div class="cards">
+<div class="card teal"><h3 class="head">You need</h3><p class="say">A GitHub account that can write to the repo, and Claude Code. Setup takes about twenty minutes, once.</p></div>
+<div class="card amber"><h3 class="head">You don’t need</h3><p class="say">Google Cloud access, a data file, or any Git. Claude does the Git, GitHub and command-line work.</p></div>
+<div class="card green"><h3 class="head">Nothing goes live</h3><p class="say">The wave lands in staging. People review the report, and an engineer merges before anything is served.</p></div>
+</div>
+<!-- Notes: Setup guide: docs/ADD_WAVE_SETUP.md. The skill runs only when someone types the command. -->
+</section>
+<section class="slide run" id="run" aria-label="How a run goes">
+<h2>How a run goes</h2>
+<div class="rows">
+<div class="row teal"><div><p class="when">At the start, a few minutes</p><h3 class="head">Four questions</h3></div><p class="say">Only what a person can answer: what was published from this wave, and what they know about how it was run.</p></div>
+<div class="row amber"><div><p class="when">Then about half an hour, unattended</p><h3 class="head">Claude runs every step</h3></div><p class="say">It makes the technical calls itself and writes each one down. Do your own work alongside.</p></div>
+<div class="row coral"><div><p class="when">Then fifteen minutes to an hour</p><h3 class="head">You read the report</h3></div><p class="say">This is the part that needs you. Read it with care, then tell Claude what you know and what looks off. Don’t skimp here.</p></div>
+<div class="row blue"><div><p class="when">Later, when answers are in</p><h3 class="head mono">/add-wave 33 answers</h3></div><p class="say">In a new session, any day, by anyone. It takes in comments and pasted emails, and applies them.</p></div>
+</div>
+<p class="body gap">A good fit for a day with two clear hours: one where the run goes on beside your own work, and one given to the report.</p>
+<!-- Notes: Someone reviews every decision before anything is served, so it is better for Claude to decide than to ask a person who would have to guess. -->
+</section>
+<section class="slide" id="questions" aria-label="Four questions only a person can answer">
+<h2>Four questions only a person can answer</h2>
+<div class="cards two">
+<div class="card ask teal"><p class="num">1</p><div class="words"><h3 class="head small">What was published from this wave?</h3><p class="say">Reports, papers, slides, a number given to the press. Claude shows the ones it already knows.</p></div></div>
+<div class="card ask amber"><p class="num">2</p><div class="words"><h3 class="head small">Which numbers would hurt most if they were wrong?</h3><p class="say">Those are checked first, and by hand.</p></div></div>
+<div class="card ask coral"><p class="num">3</p><div class="words"><h3 class="head small">What might the files not say about how it was run?</h3><p class="say">A short version, a block shown to the wrong people, an outside researcher’s module.</p></div></div>
+<div class="card ask blue"><p class="num">4</p><div class="words"><h3 class="head small">Who should review the report?</h3><p class="say">The people who read its decisions and questions before the wave is served.</p></div></div>
+</div>
+<p class="body gap">“Don’t know” is a fine answer to any of them. Who would know becomes a line in the report.</p>
+<!-- Notes: Question 4’s wording comes from this morning’s test run: the first version was confusing. -->
+</section>
+<section class="slide" id="opening" aria-label="The opening, as it ran">
+<h2>The opening, as it ran</h2>
+<div class="chat">
+<div class="msg claude"><p class="who-said">Claude, 7:58 a.m.</p><p class="say">I’ll stage wave 33 (the 2024 pre-election wave, fielded Aug 30 to Oct 12, 2024, with 26,929 people) and write a report on it. … I need you now for four questions, and again at the end … In between you can walk away: just keep this window open and the computer awake. Nothing goes live.</p></div>
+<div class="msg you"><p class="who-said">David, 8:03 a.m.</p><p class="say">1. For test purposes, I don’t know beyond these.<br>2. In a real world scenario, I would know more but I don’t, so this remains a question for the team.<br>3. i believe wave 33 was clean, but that’s just belief.<br>4. Katya and David Lazer</p></div>
+<div class="msg claude"><p class="who-said">Claude, 8:04 a.m.</p><p class="say">Thanks. You can go now; I’ll message you when the report is ready.</p></div>
+</div>
+<!-- Notes: Verbatim from this morning's rehearsal, abridged where marked. The four questions listed seven reports as linked titles. Times are Eastern. -->
+</section>
+<section class="slide" id="steps" aria-label="What Claude does in between">
+<h2>What Claude does in between</h2>
+<div class="cards four">
+<div class="card teal"><h3 class="head small">Start from the latest</h3><p class="say">It brings the project up to date first, so every run uses the current instructions.</p></div>
+<div class="card teal"><h3 class="head small">Find the files</h3><p class="say">The codebook and release notes, from the survey team’s release.</p></div>
+<div class="card teal"><h3 class="head small">Keep embargoed modules out</h3><p class="say">Outside researchers publish first. Their questions are never loaded.</p></div>
+<div class="card teal"><h3 class="head small">Type every column</h3><p class="say">A scale or categories, and which answers stay out of averages.</p></div>
+<div class="card amber"><h3 class="head small">Record who was asked</h3><p class="say">So a share reads as “of those asked”, not of everyone.</p></div>
+<div class="card amber"><h3 class="head small">Load and check</h3><p class="say">Into staging, only when the row count matches the codebook’s. Then it checks the table.</p></div>
+<div class="card amber"><h3 class="head small">Compare with published reports</h3><p class="say">Every figure it can express, asked of the server blind.</p></div>
+<div class="card amber"><h3 class="head small">Write the report</h3><p class="say">What it decided, what it found, and questions for people.</p></div>
+</div>
+<!-- Notes: Every step that reads the release runs in Google Cloud, started from the pull request. -->
+</section>
+<section class="slide log" id="log" aria-label="What you see while it runs">
+<h2>What you see while it runs</h2>
+<div class="rows">
+<div class="row teal"><p class="time mono">7:54</p><p class="say mono">/add-wave 33</p></div>
+<div class="row teal"><p class="time mono">8:10</p><p class="say">“The figures from the published reports are pulled out: 232 of them, from four reports.”</p></div>
+<div class="row amber"><p class="time mono">8:15</p><p class="say">“The trial matched: 26,929 rows, the codebook’s exact count, and every row is wave 33. 755 of the 1,630 columns are kept. Loading into staging now.”</p></div>
+<div class="row coral"><p class="time mono">8:26</p><p class="say">“Two figures contradict and 29 come back suppressed. That’s odd for the non-Jewish group, which is large, so I’m checking the calls before believing either result.”</p></div>
+<div class="row green"><p class="time mono">8:33</p><p class="say">“The report is ready.”</p></div>
+<div class="row blue"><p class="time mono">8:44</p><p class="say">Closing questions answered. Done, 50 minutes after the command.</p></div>
+</div>
+<!-- Notes: Claude's own progress lines from this morning's rehearsal, Eastern time. Half an hour unattended, from 8:04 to 8:33. The last row is a summary, not a quote. -->
+</section>
+<section class="slide dark" id="rules" aria-label="Rules that hold whatever anyone asks">
+<h2>Rules that hold whatever anyone asks</h2>
+<div class="cards">
+<div class="card teal"><h3 class="head small">Survey data never reaches your computer</h3><p class="say">Steps that read it run in Google Cloud. Only column lists, counts and reports come back.</p></div>
+<div class="card teal"><h3 class="head small">Nothing is written to production</h3><p class="say">Loads go to staging through the wave runner. Production waits for an engineer to merge: David, Stefan or Peter.</p></div>
+<div class="card teal"><h3 class="head small">No respondent-level data in writing</h3><p class="say">Reports and tickets carry counts and percentages, never IDs, ZIP codes or write-ins.</p></div>
+<div class="card amber"><h3 class="head small">No invented text</h3><p class="say">Wording and labels come from the survey team’s files. Something missing is a question.</p></div>
+<div class="card amber"><h3 class="head small">Decisions come from evidence</h3><p class="say">Each has a row in the ledger with its evidence. A reviewer may overturn any of them.</p></div>
+<div class="card amber"><h3 class="head small">Only the survey team lifts an embargo</h3><p class="say">In an answer that names them and the date. Never on the codebook’s date alone.</p></div>
+</div>
+<!-- Notes: One bias to watch: when unsure, the pull is to hold a column back. A difference from another wave is never a reason to withhold. -->
+</section>
+<section class="slide who" id="report" aria-label="A report people answer">
+<h2>A report people answer</h2>
+<div class="rows">
+<div class="row teal"><h3 class="head">You, who ran it</h3><p class="say">What only you know: the reports, how the wave was run, what surprised you.</p><p class="tag">7 of 8 answered</p></div>
+<div class="row amber"><h3 class="head">Reviewers</h3><p class="say">Agree with or overturn each decision Claude made. The evidence is beside it.</p><p class="tag">0 of 12 decisions</p></div>
+<div class="row coral"><h3 class="head">The survey team</h3><p class="say">A line per question, sent as a plain email. Each says what an answer would change.</p><p class="tag">0 of 6 questions</p></div>
+<div class="row blue"><h3 class="head">Engineering</h3><p class="say">Code changes, in order, drafted so nobody redoes the run.</p><p class="tag">1 of 9 done</p></div>
+</div>
+<p class="body gap">Answer by talking to Claude, or paste in a comment or an email. Nobody edits the report by hand.</p>
+<p class="refs" style="margin-top:20px">Counts on the right: wave 33, this morning’s rehearsal.</p>
+<!-- Notes: Everything found wrong points to the question or the engineering work it goes to. None of wave 33's six survey-team questions blocks serving. -->
+</section>
+<section class="slide" id="ending" aria-label="The end, as it ran">
+<h2>The end, as it ran</h2>
+<div class="chat">
+<div class="msg claude"><p class="who-said">Claude, 8:33 a.m.</p><p class="say">Reports 107 and 108 (Jewish American Views) print answers from non-Jewish respondents to the Israel, antisemitism and campus-protest questions. … In the new file, the codebook shows those questions only to Jewish respondents … Have you heard anything about a second survey, or a separate non-Jewish sample, behind those two reports?</p></div>
+<div class="msg you"><p class="who-said">David, 8:41 a.m.</p><p class="say">Nope, that seems like a major discrepancy we need to flag and find out about.</p></div>
+<div class="msg claude"><p class="who-said">Claude, 8:42 a.m.</p><p class="say">I’ve recorded your answer … signed as yours. The email to Katya and David Lazer now opens by saying question 4 matters most.</p></div>
+<div class="msg you"><p class="who-said">David, 8:43 a.m.</p><p class="say">Pretty smooth this time, good enough to use with the grad students I think and we’ll see.</p></div>
+</div>
+<!-- Notes: Verbatim, abridged where marked. The last line answers a later question: did anything surprise you, or was anything hard to follow? As a test load, no email was sent. -->
+</section>
+<section class="slide" id="answers" aria-label="When the answers come back">
+<h2>When the answers come back</h2>
+<p class="body">Katya replies by email that afternoon. Your morning session is long gone. That’s fine: nothing lived in it. The report and every decision are in the project.</p>
+<p class="command mono later">/add-wave 33 answers</p>
+<div class="cards">
+<div class="card teal"><h3 class="head">Start fresh</h3><p class="say">Open Claude in the project and type the command. It finds wave 33’s report and where the run left off.</p></div>
+<div class="card amber"><h3 class="head">Paste, or just talk</h3><p class="say">Paste Katya’s email as it is. Add what you know. With nothing to paste, it walks you through the open questions.</p></div>
+<div class="card green"><h3 class="head">It does the rest</h3><p class="say">It writes each answer in with her name and the date, reruns only what an answer changes, and says what is ready.</p></div>
+</div>
+<p class="refs gap">Anyone can run it, as many times as answers arrive: you, a reviewer, or David with the survey team’s replies.</p>
+<!-- Notes: It also reads comments people left on the pull request. If it can't tell which question an answer belongs to, it asks. Your own answer to a survey-team question is recorded as "still to confirm". An embargo is lifted only by the survey team, named and dated. -->
+</section>
+<section class="slide dark" id="blind" aria-label="Checked against what was already published">
+<h2>Checked against what was already published</h2>
+<div class="cards">
+<div class="card teal"><h3 class="head">One agent reads the reports</h3><p class="say">It lists every figure printed from this wave.</p></div>
+<div class="card amber"><h3 class="head">A second chooses the questions</h3><p class="say">It never sees the published values, so it can’t adjust a question until the answer matches.</p></div>
+<div class="card green"><h3 class="head">The plan is committed, then run</h3><p class="say">Each figure reproduces, moved (up to 10 points, a tolerance we chose), contradicts, or is withheld for a small cell.</p></div>
+</div>
+<p class="body gap">A contradiction is never explained away. It becomes a finding, a question for the survey team, and an expected-fail test.</p>
+<!-- Notes: Old reports were computed on the old files, and the clean release remade the weights, so small moves are expected. The 10-point line is ours; it is one of the questions for David Lazer and Katya in docs/REPLICATION_RULES.md. -->
+</section>
+<section class="slide bigstats" id="w33" aria-label="Wave 33, this morning’s final rehearsal">
+<h2>Wave 33, this morning’s final rehearsal</h2>
+<div class="stats">
+<div class="stat teal"><p class="n">26,929</p><p class="what">respondents loaded, the codebook’s count exactly</p></div>
+<div class="stat amber"><p class="n">755</p><p class="what">of the file’s 1,630 columns loaded</p></div>
+<div class="stat green"><p class="n">67</p><p class="what">of 68 checks passed; one waits on registration</p></div>
+<div class="stat blue"><p class="n">205</p><p class="what">published figures tried, from four reports</p></div>
+</div>
+<p class="refs gap">A test load into a throwaway staging table. Nothing is served, and no tickets were filed.</p>
+<!-- Notes: A test load into panel_w33_v14, pull request 398: nothing served, no tickets filed. 232 figures were listed from reports 107, 108, 110 and 113; 205 could be tried. The three reports that pool another survey were left for a later round. Tests: 2 failed, 2,957 passed, both failures expected. -->
+</section>
+<section class="slide" id="figures" aria-label="205 published figures, checked against the new table">
+<h2>205 published figures, checked</h2>
+<div class="verdicts">
+<div class="vrow"><div class="vlabel"><p class="vname">Reproduce</p><p class="vnote">the same as printed, within rounding</p></div><div class="vtrack"><div class="vbar c-rep" style="width:79.3%"></div><p class="vnum">59</p></div></div>
+<div class="vrow"><div class="vlabel"><p class="vname">Moved 2 points or less</p></div><div class="vtrack"><div class="vbar c-mov" style="width:86.0%"></div><p class="vnum">64</p></div></div>
+<div class="vrow"><div class="vlabel"><p class="vname">Moved 2 to 5 points</p></div><div class="vtrack"><div class="vbar c-mov2" style="width:63.2%"></div><p class="vnum">47</p></div></div>
+<div class="vrow"><div class="vlabel"><p class="vname">Moved 5 to 10 points</p></div><div class="vtrack"><div class="vbar c-mov3" style="width:5.4%"></div><p class="vnum">4</p></div></div>
+<div class="vrow"><div class="vlabel"><p class="vname">Contradict</p><p class="vnote">more than 10 points off</p></div><div class="vtrack"><div class="vbar c-con" style="width:2.7%"></div><p class="vnum">2</p></div></div>
+<div class="vrow"><div class="vlabel"><p class="vname">Withheld by the server</p><p class="vnote">its privacy rule: fewer than 10 respondents in the cell</p></div><div class="vtrack"><div class="vbar c-sup" style="width:39.0%"></div><p class="vnum">29</p></div></div>
+</div>
+<p class="refs gap">Each figure is compared with the number the report printed. The median move is 1.7 points. The 10-point limit is a tolerance we chose, not a statistical test.</p>
+<!-- Notes: From four reports: 107, 108, 110 and 113. The bands for "moved" are from the report's own table; the checker doesn't band them yet. Both contradictions are more than 10 points off. 27 of the 29 withheld figures and both contradictions come from the non-Jewish columns of the two Jewish American reports. -->
+</section>
+<section class="slide" id="leftout" aria-label="Why 875 columns are left out">
+<h2>Why 875 columns are left out</h2>
+<div class="stats">
+<div class="stat teal"><p class="n">500</p><p class="what"><b>Not answers.</b> The order each person saw the choices in (478), and timers, consent and record dates (22).</p></div>
+<div class="stat amber"><p class="n">284</p><p class="what"><b>Not ours to share yet.</b> Outside researchers’ modules, out until the survey team lifts the embargo.</p></div>
+<div class="stat coral"><p class="n">47</p><p class="what"><b>Privacy.</b> Identifiers, ZIP codes, county, names and anything a respondent typed. Never loaded, on any wave.</p></div>
+<div class="stat blue"><p class="n">44</p><p class="what"><b>The rest.</b> 4 attention checks, 39 columns stored as text, and 1 the server has no type for.</p></div>
+</div>
+<p class="body gap">About half of the 39 text columns should be loaded and aren’t yet: employment status, and the age, race and region groups reports use most. That is work for engineering.</p>
+<!-- Notes: 755 of the file's 1,630 columns are loaded. The report now gives a reason for every column left out; each one is listed in dropped.csv. -->
+</section>
+<section class="slide found" id="found" aria-label="What the run found">
+<h2>What the run found</h2>
+<div class="rows">
+<div class="row coral"><p class="tag">Anomaly</p><p class="say">Two reports on Jewish Americans print answers from thousands of non-Jewish respondents to questions the codebook shows only to Jewish respondents. Those columns can’t come from this file.</p></div>
+<div class="row teal"><p class="tag">Expected</p><p class="say">The new release differs from what the server shows for wave 33 today in 93 columns: six scales now run the other way, and two names hold a different question.</p></div>
+<div class="row teal"><p class="tag">Expected</p><p class="say">Most published figures reproduce or move a little: the median move is under 2 points, and 4 moved more than 5. The weights were rebuilt for every wave.</p></div>
+<div class="row amber"><p class="tag">No expectation yet</p><p class="say">The last interview is October 8. The codebook says fielding ran to October 12. The reports say October 8 too.</p></div>
+</div>
+<p class="body gap">It leaves 12 decisions to review, 6 questions for the survey team and 9 items for engineering.</p>
+<!-- Notes: The anomaly is Reports 107 and 108; it leads the email to the survey team. 27 of the 29 suppressed figures and both contradictions come from it. The two changed questions are fr_pol_2 and fr_pol_4. One reversed scale is confidence that the 2024 election will be fairly conducted. -->
+</section>
+<section class="slide dark" id="next" aria-label="What happens next">
+<h2>What happens next</h2>
+<div class="cards">
+<div class="card teal"><h3 class="head">Run a wave</h3><p class="say">Set up once, then type the command with a wave number. Have at hand any reports that used the wave.</p></div>
+<div class="card amber"><h3 class="head">Answer the report</h3><p class="say">Reviewers and the survey team answer in their own words. The answers round applies what they wrote.</p></div>
+<div class="card green"><h3 class="head">Serve it</h3><p class="say">After review, engineering registers the wave, copies the table to production and merges.</p></div>
+</div>
+<p class="body gap">To fix before the students use it: show how many respondents each checked figure rests on, load the demographics stored as text, and quiet the tools’ output.</p>
+<!-- Notes: Help messages go to the engineering team: David, Stefan, Peter. For N and field dates: Katya, David or Ata. -->
+</section>
+</main>
+<nav aria-label="Slides">
+  <button id="prev" aria-label="Previous slide">‹</button>
+  <span id="count"></span>
+  <button id="next-btn" aria-label="Next slide">›</button>
+</nav>
+<script>
+(function () {
+  var deck = document.querySelector('.deck');
+  var slides = Array.prototype.slice.call(deck.querySelectorAll('.slide'));
+  var count = document.getElementById('count');
+  var i = 0;
+  function fit() {
+    deck.style.setProperty('--scale', Math.min(innerWidth / 1920, innerHeight / 1080));
+  }
+  function go(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+    count.textContent = (i + 1) + ' / ' + slides.length;
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  function fromHash() { go((parseInt(location.hash.slice(1), 10) || 1) - 1); }
+  addEventListener('resize', fit);
+  addEventListener('hashchange', fromHash);
+  addEventListener('keydown', function (e) {
+    if (document.getElementById('ts-gate') || e.target.closest('input, button')) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].indexOf(e.key) >= 0) go(i + 1);
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].indexOf(e.key) >= 0) go(i - 1);
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else return;
+    e.preventDefault();
+  });
+  document.getElementById('prev').onclick = function () { go(i - 1); };
+  document.getElementById('next-btn').onclick = function () { go(i + 1); };
+  var x0 = null;
+  addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  addEventListener('touchend', function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1));
+    x0 = null;
+  });
+  fit();
+  fromHash();
+})();
+</script>
+</body>
+</html>
